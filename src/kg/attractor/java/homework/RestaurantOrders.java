@@ -2,15 +2,13 @@ package kg.attractor.java.homework;
 
 import com.google.gson.Gson;
 import kg.attractor.java.homework.domain.Customer;
+import kg.attractor.java.homework.domain.Item;
 import kg.attractor.java.homework.domain.Order;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.TreeSet;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class RestaurantOrders {
@@ -93,6 +91,35 @@ public class RestaurantOrders {
                 .stream().collect(Collectors.toList());
     }
 
+    public static Map<String, List<Order>> getOrdersByCustomer(List<Order> orders) {
+        return orders.stream().collect(Collectors.groupingBy(order -> order.getCustomer().getFullName()));
+    }
 
+    public static Map<String, Double>  getCustomerTotal(List<Order> orders) {
+        return orders.stream()
+                .collect(Collectors.groupingBy(
+                        order -> order.getCustomer().getFullName(), Collectors.summingDouble(Order::getTotal)));
+    }
+
+    public static Map.Entry<String, Double> getCustomerWithMaxTotal(List<Order> orders) {
+        return getCustomerTotal(orders).entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .orElse(null);
+    }
+
+    public static Map.Entry<String, Double> getCustomerWithMinTotal(List<Order> orders) {
+        return getCustomerTotal(orders).entrySet().stream()
+                .min(Map.Entry.comparingByValue())
+                .orElse(null);
+    }
+
+    public static Map<String, Integer> getProductAmounts(List<Order> orders) {
+        return orders.stream()
+                .flatMap(order -> order.getItems().stream())
+                .collect(Collectors.groupingBy(
+                        Item::getName,
+                        Collectors.summingInt(Item::getAmount)
+                ));
+    }
 
 }

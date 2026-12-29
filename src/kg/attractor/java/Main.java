@@ -23,6 +23,8 @@ public class Main {
         // протестировать ваши методы вы можете как раз в этом файле (или в любом другом, в котором вам будет удобно)
 
         var orders = RestaurantOrders.read("orders_100.json").getOrders();
+        System.out.println("-----------------------------------------------------------------------");
+        System.out.println("\nПРВЕРКА ПЕРВОЙ ЧАСТИ");
 
         System.out.println("\nВСЕ ЗАКАЗЫ");
         RestaurantOrders.printOrders(orders);
@@ -64,5 +66,44 @@ public class Main {
         System.out.println("\nУНИКАЛЬНЫЕ EMAIL");
         RestaurantOrders.getUniqalEmails(orders)
                 .forEach(System.out::println);
+        System.out.println("-----------------------------------------------------------------------");
+
+        System.out.println("-----------------------------------------------------------------------");
+        System.out.println("\nПРВЕРКА ВТОРОЙ ЧАСТИ");
+
+        System.out.println("\nЗАКАЗЫ КАЖДОГО КЛИЕНТА");
+
+        RestaurantOrders.getOrdersByCustomer(orders)
+                .forEach((name, customerOrders) -> {
+                    System.out.println("\nКлиент: " + name);
+                    RestaurantOrders.printOrders(customerOrders);});
+
+        System.out.println("\nОБЩАЯ СУММА ЗАКАЗОВ КЛИЕНТОВ");
+
+        RestaurantOrders.getCustomerTotal(orders)
+                .forEach((name, total) -> System.out.println(name + " | " + total));
+
+        System.out.println("\nКЛИЕНТ С МАКСИМАЛЬНОЙ СУММОЙ");
+
+        var maxCustomer = RestaurantOrders.getCustomerWithMaxTotal(orders);
+
+        if (maxCustomer != null) {
+            System.out.println(maxCustomer.getKey() + " | " + maxCustomer.getValue());
+        }
+
+        System.out.println("\nКЛИЕНТ С МИНИМАЛЬНОЙ СУММОЙ");
+
+        var minCustomer = RestaurantOrders.getCustomerWithMinTotal(orders);
+
+        if (minCustomer != null) {
+            System.out.println(minCustomer.getKey() + " | " + minCustomer.getValue());
+        }
+
+        System.out.println("\nПРОДАННЫЕ ТОВАРЫ");
+
+        RestaurantOrders.getProductAmounts(orders)
+                .forEach((name, amount) ->
+                        System.out.println(name + " | " + amount));
+        System.out.println("-----------------------------------------------------------------------");
     }
 }
